@@ -1,0 +1,58 @@
+name: Deploy Dev to EC2
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout Code
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # Install dependencies in EC2 via SSH
+      - name: Install Dependencies in EC2 via SSH
+        uses: appleboy/ssh-action@v0.1.8
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd /home/ubuntu/social-smart-ai-be
+            # Set Git remote with PAT
+            git remote set-url origin https://x-access-token:${{ secrets.GH_PAT }}@github.com/Geeksofkolachi/social-smart-ai-be.git
+            # Pull latest code
+            git pull origin dev
+            # Install dependencies
+            yarn
+        continue-on-error: false
+
+      # Build the application in EC2 via SSH
+      - name: Build the Application in EC2 via SSH
+        uses: appleboy/ssh-action@v0.1.8
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd /home/ubuntu/social-smart-ai-be
+            NODE_OPTIONS="--max-old-space-size=4096" yarn build
+        continue-on-error: false
+
+      # Restart or Start the App using PM2 in EC2 via SSH
+      - name: Restart or Start the App in EC2 via SSH
+        uses: appleboy/ssh-action@v0.1.8
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd /home/ubuntu/social-smart-ai-be
+            # Restart the app using PM2
+            pm2 restart Backend || pm2 start "yarn start:prod" --name Backend
+            # Save the PM2 process list
+            pm2 save
