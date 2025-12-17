@@ -9,17 +9,17 @@ export class ApifyService {
   private readonly apifyToken: string;
 
   constructor(private configService: ConfigService) {
-    this.apifyToken = this.configService.get<string>('APIFY_API_TOKEN') || 'apify_api_4Ea95Jzm5xgKtGwas1hpdf9tWUhEMw1Rdj7c';
+    this.apifyToken = this.configService.get<string>('APIFY_API_TOKEN') || 'process.env.APIFY_API_TOKEN';
   }
 
   async scrapeTikTokData(request: ApifyTikTokRequest): Promise<TikTokRawData[]> {
     try {
       this.logger.log('Starting TikTok data scraping with Apify API');
       console.log(request, "request======>")
-      console.log(`${this.apifyApiUrl}?token=${this.apifyToken}`, 
+      console.log(`${this.apifyApiUrl}?token=${this.apifyToken}`,
         "url==="
       )
-      
+
       const response = await fetch(`${this.apifyApiUrl}?token=${this.apifyToken}`, {
         method: 'POST',
         headers: {
@@ -34,7 +34,7 @@ export class ApifyService {
 
       const data: TikTokRawData[] = await response.json();
       this.logger.log(`Successfully scraped ${data.length} TikTok posts`);
-      
+
       return data;
     } catch (error) {
       this.logger.error('Error scraping TikTok data:', error);
@@ -86,7 +86,7 @@ export class ApifyService {
 
     const now = new Date();
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    
+
     const defaultOldestDate = oldestPostDate || sevenDaysAgo.toISOString().split('T')[0];
     const defaultNewestDate = newestPostDate || now.toISOString().split('T')[0];
 
