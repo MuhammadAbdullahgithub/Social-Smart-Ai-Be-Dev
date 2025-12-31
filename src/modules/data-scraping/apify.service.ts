@@ -9,7 +9,7 @@ export class ApifyService {
   private readonly apifyToken: string;
 
   constructor(private configService: ConfigService) {
-    // this.apifyToken = this.configService.get<string>('APIFY_API_TOKEN') || 'apify_api_4Ea95Jzm5xgKtGwas1hpdf9tWUhEMw1Rdj7c';
+    this.apifyToken = this.configService.get<string>('APIFY_API_TOKEN') || 'apify_api_4Ea95Jzm5xgKtGwas1hpdf9tWUhEMw1Rdj7c';
   }
 
   async scrapeTikTokData(request: ApifyTikTokRequest): Promise<TikTokRawData[]> {
