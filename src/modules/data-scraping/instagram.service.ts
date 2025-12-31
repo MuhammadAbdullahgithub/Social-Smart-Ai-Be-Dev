@@ -48,13 +48,13 @@ export class InstagramService {
   private readonly apifyToken: string;
 
   constructor(private configService: ConfigService) {
-    this.apifyToken = this.configService.get<string>('APIFY_API_TOKEN') || 'apify_api_4Ea95Jzm5xgKtGwas1hpdf9tWUhEMw1Rdj7c';
+    // this.apifyToken = this.configService.get<string>('APIFY_API_TOKEN') || 'apify_api_4Ea95Jzm5xgKtGwas1hpdf9tWUhEMw1Rdj7c';
   }
 
   async scrapeInstagramHashtagData(hashtags: string[]): Promise<InstagramHashtagData[]> {
     try {
       this.logger.log('Starting Instagram hashtag data scraping with Apify API');
-      
+
       const requestBody = {
         hashtags: hashtags
       };
@@ -76,7 +76,7 @@ export class InstagramService {
 
       const data: InstagramHashtagData[] = await response.json();
       this.logger.log(`Successfully scraped ${data.length} Instagram hashtag data`);
-      
+
       return data;
     } catch (error) {
       this.logger.error('Error scraping Instagram data:', error);
